@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPS-429 · Brenda Spironello</title>
+<meta name="description" content="Folha de dados de Brenda Spironello: sistemas embarcados e web, com interface para a educação pública.">
+<meta name="theme-color" content="#0F1E2A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='4' width='18' height='24' rx='2' fill='%23152836' stroke='%23CFAE5B' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='9' r='1.6' fill='%23CFAE5B'/%3E%3Cg fill='%23CFAE5B'%3E%3Crect x='2' y='8' width='5' height='2'/%3E%3Crect x='2' y='13' width='5' height='2'/%3E%3Crect x='2' y='18' width='5' height='2'/%3E%3Crect x='2' y='23' width='5' height='2'/%3E%3Crect x='25' y='8' width='5' height='2'/%3E%3Crect x='25' y='13' width='5' height='2'/%3E%3Crect x='25' y='18' width='5' height='2'/%3E%3Crect x='25' y='23' width='5' height='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+@font-face {
+  font-family: "Martian Mono";
+  src: url("fonts/martian-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --mascara: #0F1E2A;      /* máscara de solda */
+  --mascara-alta: #152836; /* áreas elevadas */
+  --trilha: #2A4152;       /* linhas e bordas */
+  --serigrafia: #E8EAE4;   /* texto principal */
+  --serigrafia-fraca: #93A4B0;
+  --enig: #CFAE5B;         /* dourado dos pinos */
+  --led: #6FD39A;
+
+  --mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --texto: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+
+  --passo: 4px;
+  --largura: 1080px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background-color: var(--mascara);
+  /* grade de furos, como numa placa de prototipagem */
+  background-image: radial-gradient(circle at 1px 1px, rgba(147,164,176,.09) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  color: var(--serigrafia);
+  font-family: var(--texto);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--serigrafia); text-decoration-color: var(--enig); text-underline-offset: 3px; }
+a:hover { color: var(--enig); }
+:focus-visible { outline: 2px solid var(--enig); outline-offset: 3px; border-radius: 2px; }
+
+.pular {
+  position: absolute; left: -9999px; top: 8px;
+  background: var(--enig); color: var(--mascara); padding: 8px 12px; font-family: var(--mono); font-size: 13px;
+}
+.pular:focus { left: 8px; }
+
+.folha { max-width: var(--largura); margin: 0 auto; padding: 0 24px 64px; }
+
+/* ---------- cabeçalho da folha ---------- */
+.cabecalho {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  border-bottom: 1px solid var(--trilha);
+  padding: 20px 0 12px;
+  font-family: var(--mono); font-size: 13px; color: var(--serigrafia-fraca);
+  font-stretch: 87.5%;
+}
+.cabecalho strong { color: var(--serigrafia); font-weight: 600; }
+
+/* ---------- abertura ---------- */
+.abertura {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center;
+  padding: 56px 0 64px;
+  border-bottom: 1px solid var(--trilha);
+}
+.peca {
+  font-family: var(--mono); font-weight: 800; font-stretch: 75%;
+  font-size: clamp(60px, 10vw, 116px); line-height: .9; letter-spacing: -0.02em;
+  margin: 0; white-space: nowrap;
+}
+.nome {
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 500;
+  font-size: 21px; margin: 18px 0 0; color: var(--serigrafia);
+}
+.titulo-peca {
+  font-size: 27px; line-height: 1.25; font-weight: 600; margin: 20px 0 0; max-width: 22ch;
+}
+.resumo { color: var(--serigrafia-fraca); margin: 18px 0 0; max-width: 46ch; }
+
+/* ---------- chip DIP-8 (navegação) ---------- */
+.chip {
+  display: grid; grid-template-columns: auto 148px auto; align-items: stretch;
+  font-family: var(--mono); font-stretch: 87.5%;
+}
+.pinos { list-style: none; margin: 0; padding: 18px 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.pino {
+  display: grid; align-items: center; column-gap: 10px;
+  text-decoration: none; color: var(--serigrafia-fraca);
+  min-height: 40px;
+}
+.pinos.esq .pino { grid-template-columns: auto 18px 30px; text-align: right; }
+.pinos.dir .pino { grid-template-columns: 30px 18px auto; text-align: left; }
+.pino-sinal { display: flex; flex-direction: column; line-height: 1.2; }
+.pino-sinal b { font-weight: 700; font-size: 14px; color: var(--serigrafia); }
+.pino-sinal span { font-size: 12px; }
+.pino-num { font-size: 12px; color: var(--serigrafia-fraca); text-align: center; }
+.terminal {
+  height: 10px; background: var(--trilha); border-radius: 1px;
+  animation: energizar .45s ease-out forwards;
+  animation-delay: calc(var(--i) * 110ms + 250ms);
+}
+@keyframes energizar { to { background: var(--enig); } }
+.pino:hover .pino-sinal b, .pino:focus-visible .pino-sinal b { color: var(--enig); }
+.pino:hover .terminal, .pino:focus-visible .terminal { box-shadow: 0 0 0 2px rgba(207,174,91,.35); }
+
+.corpo {
+  position: relative;
+  background: linear-gradient(180deg, #1A2F3E, var(--mascara-alta));
+  border: 1px solid var(--trilha); border-radius: 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 24px 8px;
+}
+.corpo::before { /* chanfro do pino 1 */
+  content: ""; position: absolute; top: -1px; left: 50%; width: 30px; height: 15px; transform: translateX(-50%);
+  border: 1px solid var(--trilha); border-top: 0; border-radius: 0 0 15px 15px; background: var(--mascara);
+}
+.corpo::after { /* marca do pino 1 */
+  content: ""; position: absolute; top: 18px; left: 14px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--trilha);
+}
+.corpo-cod { font-weight: 800; font-size: 20px; font-stretch: 75%; letter-spacing: .02em; }
+.corpo-lote { font-size: 11px; color: var(--serigrafia-fraca); text-align: center; line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal { animation: none; background: var(--enig); }
+}
+
+/* ---------- seções ---------- */
+.secao { padding: 56px 0 8px; scroll-margin-top: 16px; }
+.secao > h2, .aplicacao > h3 {
+  display: flex; align-items: baseline; gap: 16px;
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 700;
+  margin: 0 0 24px;
+}
+.secao > h2 { font-size: 27px; }
+.secao > h2 .n, .aplicacao > h3 .n { color: var(--enig); font-weight: 500; min-width: 2.2ch; }
+.aplicacao > h3 { font-size: 21px; margin-top: 8px; }
+
+.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+.duas p { margin: 0 0 16px; max-width: 60ch; }
+.duas h3 { font-family: var(--mono); font-stretch: 87.5%; font-size: 15px; font-weight: 700; margin: 0 0 12px; color: var(--serigrafia-fraca); }
+
+.recursos { list-style: none; margin: 0; padding: 0; }
+.recursos li { position: relative; padding: 0 0 12px 22px; }
+.recursos li::before {
+  content: ""; position: absolute; left: 0; top: .62em; width: 9px; height: 9px;
+  border: 1.5px solid var(--enig); border-radius: 50%;
+}
+
+/* ---------- aplicações (projetos) ---------- */
+.aplicacao { border-top: 1px solid var(--trilha); padding: 32px 0 24px; }
+.aplicacao:first-of-type { border-top: 0; padding-top: 0; }
+.aplicacao-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: start; margin-bottom: 24px; }
+.aplicacao-intro p { margin: 0; max-width: 64ch; }
+.estado {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  font-family: var(--mono); font-stretch: 87.5%; font-size: 13px; color: var(--serigrafia-fraca);
+  border: 1px solid var(--trilha); border-radius: 999px; padding: 6px 12px;
+}
+.estado::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--led); box-shadow: 0 0 6px rgba(111,211,154,.7); }
+
+.lado { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+
+figure { margin: 0; }
+figure a { display: block; }
+figure img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--trilha); border-radius: 4px; background: var(--mascara-alta);
+}
+figcaption, .legenda-tab {
+  font-family: var(--mono); font-stretch: 87.5%; font-size: 12.5px; color: var(--serigrafia-fraca);
+  margin-top: 10px; line-height: 1.5;
+}
+figcaption b, .legenda-tab b { color: var(--serigrafia); font-weight: 600; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+caption { caption-side: bottom; text-align: left; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--trilha); }
+thead th {
+  font-family: var(--mono); font-stretch: 87.5%; font-size: 12.5px; font-weight: 600; color: var(--serigrafia-fraca);
+  border-bottom: 1px solid var(--serigrafia-fraca);
+}
+td.v { font-family: var(--mono); font-stretch: 87.5%; font-size: 14px; color: var(--serigrafia); white-space: nowrap; }
+td.obs { color: var(--serigrafia-fraca); font-size: 14px; }
+
+.links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; font-family: var(--mono); font-stretch: 87.5%; font-size: 14px; }
+
+/* diagrama de blocos */
+.blocos { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 24px 0 0; }
+.bloco {
+  font-family: var(--mono); font-stretch: 87.5%; font-size: 13px; text-align: center; line-height: 1.35;
+  border: 1px solid var(--serigrafia-fraca); border-radius: 3px; padding: 10px 12px; background: var(--mascara-alta);
+}
+.bloco small { display: block; color: var(--serigrafia-fraca); font-size: 11.5px; }
+.fio {
+  flex: 1 1 28px; min-width: 28px; height: 1px; background: var(--enig); position: relative; margin: 0 2px;
+}
+.fio::after { content: ""; position: absolute; right: -1px; top: -4px; border: 4.5px solid transparent; border-left-color: var(--enig); border-right: 0; }
+.fio span {
+  position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+  font-family: var(--mono); font-size: 10.5px; color: var(--serigrafia-fraca); white-space: nowrap;
+}
+
+/* ---------- notas e revisões ---------- */
+.notas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.nota h3 { font-family: var(--mono); font-stretch: 87.5%; font-size: 15px; font-weight: 700; margin: 0 0 8px; }
+.nota h3 .n { color: var(--enig); font-weight: 500; margin-right: 8px; }
+.nota p { margin: 0; color: var(--serigrafia-fraca); }
+
+.revisoes td:first-child { font-family: var(--mono); font-weight: 700; color: var(--enig); width: 7ch; }
+.revisoes td:nth-child(2) { font-family: var(--mono); font-stretch: 87.5%; font-size: 14px; white-space: nowrap; color: var(--serigrafia-fraca); width: 13ch; }
+
+.rodape {
+  margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--trilha);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px;
+  font-family: var(--mono); font-stretch: 87.5%; font-size: 12.5px; color: var(--serigrafia-fraca);
+}
+
+/* ---------- telas menores ---------- */
+@media (max-width: 900px) {
+  .abertura { grid-template-columns: 1fr; gap: 40px; padding: 40px 0 48px; }
+  .chip { justify-self: start; }
+  .duas, .lado { grid-template-columns: 1fr; gap: 32px; }
+  .notas { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .folha { padding: 0 16px 48px; }
+  .titulo-peca { font-size: 22px; }
+  .cabecalho { font-size: 12px; }
+  .cabecalho span { white-space: nowrap; }
+  .chip { grid-template-columns: auto 104px auto; justify-self: center; }
+  .pino-sinal span { display: none; }
+  .pinos.esq .pino { grid-template-columns: auto 14px 18px; column-gap: 6px; }
+  .pinos.dir .pino { grid-template-columns: 18px 14px auto; column-gap: 6px; }
+  .corpo-cod { font-size: 17px; }
+  .aplicacao-intro { grid-template-columns: 1fr; gap: 14px; }
+  .secao > h2 { font-size: 22px; }
+  td.v { white-space: normal; }
+  .blocos { flex-direction: column; align-items: stretch; }
+  .fio { flex: 0 0 26px; width: 1px; min-width: 0; height: 26px; margin: 2px auto; }
+  .fio::after { right: auto; left: -4px; top: auto; bottom: -1px; border: 4.5px solid transparent; border-top-color: var(--enig); border-bottom: 0; }
+  .fio span { bottom: auto; top: 50%; left: 12px; transform: translateY(-50%); }
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#descricao">Pular para o conteúdo</a>
+
+<div class="folha">
+  <header class="cabecalho">
+    <span><strong>BPS-429</strong> folha de dados</span>
+    <span>revisão D, nov. 2026</span>
+  </header>
+
+  <section class="abertura" aria-labelledby="peca">
+    <div>
+      <h1 class="peca" id="peca">BPS-429</h1>
+      <p class="nome">Brenda Spironello</p>
+      <p class="titulo-peca">Sistemas embarcados e web, com interface para a educação pública</p>
+      <p class="resumo">Estudante de engenharia de computação e bacharel em psicologia. Construo ferramentas para problemas que conheço por dentro, e testo no lugar para onde foram feitas.</p>
+    </div>
+
+    <nav class="chip" aria-label="Seções desta página">
+      <ul class="pinos esq">
+        <li><a class="pino" href="#descricao"><span class="pino-sinal"><b>DESC</b><span>descrição</span></span><span class="pino-num">1</span><span class="terminal" style="--i:0"></span></a></li>
+        <li><a class="pino" href="#aplicacoes"><span class="pino-sinal"><b>APL</b><span>projetos</span></span><span class="pino-num">2</span><span class="terminal" style="--i:1"></span></a></li>
+        <li><a class="pino" href="#ferramentas"><span class="pino-sinal"><b>STACK</b><span>ferramentas</span></span><span class="pino-num">3</span><span class="terminal" style="--i:2"></span></a></li>
+        <li><a class="pino" href="#notas"><span class="pino-sinal"><b>MÉTODO</b><span>como trabalho</span></span><span class="pino-num">4</span><span class="terminal" style="--i:3"></span></a></li>
+      </ul>
+      <div class="corpo" aria-hidden="true">
+        <span class="corpo-cod">BPS-429</span>
+        <span class="corpo-lote">DIP-8<br>lote 2026</span>
+      </div>
+      <ul class="pinos dir">
+        <li><a class="pino" href="https://github.com/bps429"><span class="terminal" style="--i:7"></span><span class="pino-num">8</span><span class="pino-sinal"><b>GIT</b><span>github</span></span></a></li>
+        <li><a class="pino" href="https://github.com/bps429/imagem-segura"><span class="terminal" style="--i:6"></span><span class="pino-num">7</span><span class="pino-sinal"><b>AUT</b><span>código Autorizei</span></span></a></li>
+        <li><a class="pino" href="https://github.com/bps429/monitor-de-porta"><span class="terminal" style="--i:5"></span><span class="pino-num">6</span><span class="pino-sinal"><b>MON</b><span>código Monitor</span></span></a></li>
+        <li><a class="pino" href="#revisoes"><span class="terminal" style="--i:4"></span><span class="pino-num">5</span><span class="pino-sinal"><b>REV</b><span>trajetória</span></span></a></li>
+      </ul>
+    </nav>
+  </section>
+
+  <main>
+    <section class="secao" id="descricao" aria-labelledby="t-desc">
+      <h2 id="t-desc"><span class="n">1</span>Descrição</h2>
+      <div class="duas">
+        <div>
+          <p>Trabalho com gestão escolar na rede pública e estudo engenharia de computação. Antes disso, me formei em psicologia. Essa mistura define o tipo de coisa que eu construo: sistemas pequenos, com regra clara, para pessoas que não têm tempo de aprender software.</p>
+          <p>Os dois projetos desta folha nasceram de rotinas reais. Um traduz uma portaria inteira em restrições de banco de dados. O outro coloca um sensor laser acima de uma porta para avisar quando uma criança chega sozinha à saída.</p>
+        </div>
+        <div>
+          <h3>Características</h3>
+          <ul class="recursos">
+            <li>Firmware em C++ para ESP32, com sensor I²C e envio autenticado para a nuvem</li>
+            <li>Sistemas web em Django com PostgreSQL, API JSON e testes automatizados</li>
+            <li>Acessibilidade verificada (WCAG 2.2 AA) e privacidade desde o modelo de dados</li>
+            <li>Normas e rotinas administrativas convertidas em regras que o sistema garante</li>
+            <li>Faixa de operação: do sensor ao navegador</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="aplicacoes" aria-labelledby="t-apl">
+      <h2 id="t-apl"><span class="n">2</span>Aplicações típicas</h2>
+
+      <article class="aplicacao" aria-labelledby="t-aut">
+        <h3 id="t-aut"><span class="n">2.1</span>Autorizei</h3>
+        <div class="aplicacao-intro">
+          <p>Uma portaria municipal proibiu a autorização de imagem genérica assinada na matrícula e passou a exigir um termo por projeto, com canal, prazo e direito de revogação. No papel, um termo vencido parece válido e uma revogação por mensagem não deixa rastro. O Autorizei controla tudo isso e, antes de qualquer postagem, diz quem pode aparecer na foto e por quê.</p>
+          <span class="estado">publicado em nuvem</span>
+        </div>
+        <div class="lado">
+          <figure>
+            <a href="img/autorizei-antes-de-postar.jpg"><img src="img/autorizei-antes-de-postar.jpg" width="1600" height="1495" loading="lazy"
+                 alt="Tela de verificação antes de publicar: oito crianças liberadas e quatro bloqueadas, cada bloqueio com o motivo, como termo não devolvido ou autorização revogada."></a>
+            <figcaption><b>Figura 1.</b> Verificação antes de publicar, com dados fictícios. Toque para ampliar.</figcaption>
+          </figure>
+          <div>
+            <table>
+              <thead><tr><th scope="col">Parâmetro</th><th scope="col">Valor</th></tr></thead>
+              <tbody>
+                <tr><td>Framework</td><td class="v">Django 5.2</td></tr>
+                <tr><td>Banco de dados</td><td class="v">PostgreSQL</td></tr>
+                <tr><td>Testes automatizados</td><td class="v">35</td></tr>
+                <tr><td>Acessibilidade</td><td class="v">WCAG 2.2 AA</td></tr>
+                <tr><td>Violações no axe-core</td><td class="v">0</td></tr>
+                <tr><td>Endereços da API JSON</td><td class="v">8</td></tr>
+                <tr><td>Perfis de acesso</td><td class="v">3</td></tr>
+                <tr><td>Fotos armazenadas</td><td class="v">0</td></tr>
+              </tbody>
+              <caption class="legenda-tab"><b>Tabela 1.</b> Especificações. O sistema guarda só os dados da autorização; o termo assinado fica em papel.</caption>
+            </table>
+            <div class="links">
+              <a href="https://github.com/bps429/imagem-segura">Código e documentação</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="aplicacao" aria-labelledby="t-mon">
+        <h3 id="t-mon"><span class="n">2.2</span>Monitor de Porta</h3>
+        <div class="aplicacao-intro">
+          <p>Um sensor laser fica a 220 cm do chão, acima da porta de uma unidade de educação infantil, e mede a estatura de quem passa. Se aparece alguém com altura de criança sem um adulto junto, a secretaria recebe um alerta visual e sonoro no mesmo instante.</p>
+          <span class="estado">instalado e testado em campo</span>
+        </div>
+        <div class="lado">
+          <figure>
+            <a href="img/monitor-dashboard.jpg"><img src="img/monitor-dashboard.jpg" width="1400" height="967" loading="lazy"
+                 alt="Dashboard escuro do Monitor de Porta em estado de alerta: criança na porta, estatura detectada de 110 centímetros, histórico com o evento e botões de controle."></a>
+            <figcaption><b>Figura 2.</b> Dashboard em estado de alerta.</figcaption>
+          </figure>
+          <div>
+            <table>
+              <thead><tr><th scope="col">Parâmetro</th><th scope="col">Valor</th></tr></thead>
+              <tbody>
+                <tr><td>Sensor</td><td class="v">VL53L0X, I²C</td></tr>
+                <tr><td>Altura de instalação</td><td class="v">220 cm</td></tr>
+                <tr><td>Taxa de leitura</td><td class="v">10 Hz</td></tr>
+                <tr><td>Faixa de criança</td><td class="v">30 a 120 cm</td></tr>
+                <tr><td>Filtro de adulto</td><td class="v">2 s</td></tr>
+                <tr><td>Envio ao banco</td><td class="v">Δ ≥ 2 cm</td></tr>
+                <tr><td>Retentativas</td><td class="v">3</td></tr>
+                <tr><td>Alimentação</td><td class="v">5.000 mAh</td></tr>
+              </tbody>
+              <caption class="legenda-tab"><b>Tabela 2.</b> Especificações. O sensor roda em modo de longo alcance para chegar aos 2 m; em HTTP 401 o firmware refaz o login no Firebase.</caption>
+            </table>
+          </div>
+        </div>
+        <div class="blocos" role="img" aria-label="Diagrama de blocos: sensor VL53L0X ligado por I²C ao ESP32, que envia por Wi-Fi e HTTPS ao Firebase Realtime Database, que alimenta o dashboard web.">
+          <div class="bloco">VL53L0X<small>sensor laser</small></div>
+          <div class="fio"><span>I²C</span></div>
+          <div class="bloco">ESP32<small>firmware C++</small></div>
+          <div class="fio"><span>Wi-Fi, HTTPS</span></div>
+          <div class="bloco">Firebase<small>Realtime Database</small></div>
+          <div class="fio"><span>tempo real</span></div>
+          <div class="bloco">Dashboard<small>navegador</small></div>
+        </div>
+        <p class="legenda-tab"><b>Figura 3.</b> Diagrama de blocos.</p>
+        <div class="links">
+          <a href="https://github.com/bps429/monitor-de-porta">Código e firmware</a>
+          <a href="https://bps429.github.io/monitor-de-porta/dashboard/">Dashboard publicado</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="secao" id="ferramentas" aria-labelledby="t-stack">
+      <h2 id="t-stack"><span class="n">3</span>Ferramentas</h2>
+      <table>
+        <thead><tr><th scope="col">Área</th><th scope="col">Ferramentas</th><th scope="col">Onde usei</th></tr></thead>
+        <tbody>
+          <tr><td>Linguagens</td><td class="v">Python, C/C++, JavaScript</td><td class="obs">Autorizei, firmware do Monitor, dashboards</td></tr>
+          <tr><td>Web</td><td class="v">Django, HTML/CSS, API JSON</td><td class="obs">Autorizei</td></tr>
+          <tr><td>Dados</td><td class="v">PostgreSQL, SQLite, Firebase</td><td class="obs">Autorizei, Monitor</td></tr>
+          <tr><td>Hardware</td><td class="v">ESP32, Raspberry Pi Pico W</td><td class="obs">Monitor, estudos com a placa BitDogLab</td></tr>
+          <tr><td>Automação</td><td class="v">Google Apps Script</td><td class="obs">Rotinas administrativas</td></tr>
+          <tr><td>Entrega</td><td class="v">Git, testes, Render, GitHub Pages</td><td class="obs">Todos os projetos</td></tr>
+        </tbody>
+        <caption class="legenda-tab"><b>Tabela 3.</b> Ferramentas e onde cada uma foi usada.</caption>
+      </table>
+    </section>
+
+    <section class="secao" id="notas" aria-labelledby="t-notas">
+      <h2 id="t-notas"><span class="n">4</span>Notas de aplicação</h2>
+      <div class="notas">
+        <div class="nota">
+          <h3><span class="n">4.1</span>A regra vem antes do código</h3>
+          <p>Leio a norma, a rotina e as exceções, e só depois modelo o banco. No Autorizei, termo genérico simplesmente não cabe no modelo de dados.</p>
+        </div>
+        <div class="nota">
+          <h3><span class="n">4.2</span>Quem usa importa</h3>
+          <p>A psicologia me faz pensar em quem está do outro lado da tela. Acessibilidade e privacidade entram como requisito, não como acabamento.</p>
+        </div>
+        <div class="nota">
+          <h3><span class="n">4.3</span>Protótipo simples primeiro</h3>
+          <p>Algo que funciona na rotina real ensina mais do que um sistema perfeito que nunca sai do papel.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="revisoes" aria-labelledby="t-rev">
+      <h2 id="t-rev"><span class="n">5</span>Histórico de revisões</h2>
+      <table class="revisoes">
+        <thead><tr><th scope="col">Rev.</th><th scope="col">Data</th><th scope="col">Alteração</th></tr></thead>
+        <tbody>
+          <tr><td>D</td><td>2º sem. 2026</td><td>Autorizei: sistema web com Django e PostgreSQL, publicado em nuvem</td></tr>
+          <tr><td>C</td><td>abr. 2026</td><td>Monitor de Porta instalado e testado em campo</td></tr>
+          <tr><td>B</td><td>2023</td><td>Início na gestão escolar da rede pública</td></tr>
+          <tr><td>A</td><td>2019</td><td>Bacharelado em psicologia</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <span>BPS-429, folha de dados de Brenda Spironello</span>
+    <a href="https://github.com/bps429">github.com/bps429</a>
+  </footer>
+</div>
+</body>
+</html>
